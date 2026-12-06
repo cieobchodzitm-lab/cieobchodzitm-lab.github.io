@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="220" height="165" viewBox="0 0 160 120">
+  <defs>
+    <linearGradient id="metalR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#f8b4b6"/>
+      <stop offset=".44" stop-color="#c1121f"/>
+      <stop offset="1"   stop-color="#6f0a12"/>
+    </linearGradient>
+    <linearGradient id="metalS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#f7f7f9"/>
+      <stop offset=".5"  stop-color="#9aa0a8"/>
+      <stop offset="1"   stop-color="#e4e7ec"/>
+    </linearGradient>
+    <path id="lem" d="M20,60 C20,35 60,35 80,60 C100,85 140,85 140,60 C140,35 100,35 80,60 C60,85 20,85 20,60"/>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#c1121f" flood-opacity=".75"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#8e0f18" flood-opacity=".35"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#glow)">
+    <!-- lewe oko: czerwony metal -->
+    <use href="#lem" fill="none" stroke="url(#metalR)" stroke-width="11" stroke-linecap="round"
+         pathLength="1" stroke-dasharray="0.5 0.5" stroke-dashoffset="0"/>
+    <!-- prawe oko: srobro metal -->
+    <use href="#lem" fill="none" stroke="url(#metalS)" stroke-width="11" stroke-linecap="round"
+         pathLength="1" stroke-dasharray="0.5 0.5" stroke-dashoffset="-0.5"/>
+    <!-- jezdzacy blysk -->
+    <use href="#lem" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"
+         pathLength="1" stroke-dasharray="0.09 0.91" opacity=".9">
+      <animate attributeName="stroke-dashoffset" from="1" to="0" dur="4.6s" repeatCount="indefinite"/>
+    </use>
+    <!-- druga iskra, wolniejsza i czerwonawa -->
+    <use href="#lem" fill="none" stroke="#ff6b72" stroke-width="1.6" stroke-linecap="round"
+         pathLength="1" stroke-dasharray="0.05 0.95" opacity=".8">
+      <animate attributeName="stroke-dashoffset" from="0.5" to="-0.5" dur="7.5s" repeatCount="indefinite"/>
+    </use>
+  </g>
+</svg>

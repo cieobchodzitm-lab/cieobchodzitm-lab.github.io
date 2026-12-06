@@ -1,0 +1,500 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite HUB â€” Droga Nocy</title>
+<meta name="description" content="MajÄ…tek w dobrych rÄ™kach. WsiÄ…dĹş â€” prowadzimy przez rezydencje, spĂłĹ‚ki, private office i perspektywy. Polska / UE.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Infinite HUB">
+<meta property="og:title" content="Infinite HUB â€” Droga Nocy">
+<meta property="og:description" content="MajÄ…tek w dobrych rÄ™kach. Strona-film: droga przez 5 rozdziaĹ‚Ăłw opieki nad majÄ…tkiem.">
+<meta property="og:url" content="https://cieobchodzitm-lab.github.io/infinite-hub-road/">
+<meta property="og:image" content="https://cieobchodzitm-lab.github.io/infinite-hub-road/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Infinite HUB â€” Droga Nocy">
+<meta name="twitter:description" content="MajÄ…tek w dobrych rÄ™kach. Strona-film: droga przez 5 rozdziaĹ‚Ăłw opieki nad majÄ…tkiem.">
+<meta name="twitter:image" content="https://cieobchodzitm-lab.github.io/infinite-hub-road/og.jpg">
+<link rel="icon" type="image/svg+xml" href="logo-inf.svg">
+<style>
+  :root{
+    --ink:#141110; --ink-2:#1b1714; --ink-3:#26201a;
+    --paper:#e8e1d5; --silver:#b9b2a6; --muted:#8e877c;
+    --red:#c1121f; --brass:#b08d57;
+    --hairline:rgba(185,178,166,.16);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--ink);color:var(--paper);font-family:var(--sans);overflow-x:hidden}
+  ::selection{background:var(--red);color:var(--paper)}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(8,6,5,.55) 100%)}
+
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  .hud-top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
+  .brand{display:flex;gap:10px;align-items:center;letter-spacing:.22em;font-size:12px;color:var(--paper)}
+  .brand .sig{font-family:var(--serif);font-size:20px;color:var(--brass)}
+  .hud-nav{display:flex;gap:18px;font-size:11px;letter-spacing:.18em;color:var(--silver);pointer-events:auto}
+  .hud-nav a{color:var(--silver);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px;transition:.25s}
+  .hud-nav a:hover{color:var(--paper);border-color:var(--brass)}
+  .hud-side{right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+  .tick{width:18px;height:1px;background:var(--hairline);transition:.4s}
+  .tick.on{width:30px;background:var(--brass)}
+  .hud-bottom{bottom:16px;left:22px;font-size:10px;letter-spacing:.2em;color:var(--muted)}
+  .hud-odo{bottom:16px;right:22px;font-size:10px;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  main{position:relative;z-index:4}
+  .chapter{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:12vh 7vw}
+  .chapter .num{font-size:11px;letter-spacing:.3em;color:var(--brass);margin-bottom:18px}
+  .chapter h1,.chapter h2{font-family:var(--serif);font-weight:400;line-height:1.05}
+  .chapter h1{font-size:clamp(40px,7vw,92px);max-width:12ch}
+  .chapter h2{font-size:clamp(30px,5vw,64px);max-width:14ch}
+  .chapter p{margin-top:22px;max-width:44ch;color:var(--silver);font-size:clamp(15px,1.4vw,19px);line-height:1.7}
+  .chapter .line{margin-top:26px;width:64px;height:1px;background:var(--brass);opacity:.8}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+  .chapter[data-side="right"]{align-items:flex-end;text-align:right}
+  .chapter[data-side="right"] p{margin-left:auto}
+  .chapter[data-side="right"] .line{margin-left:auto}
+  .manifest{font-family:var(--serif);font-size:clamp(26px,3.6vw,52px);line-height:1.35;max-width:24ch}
+
+  .finale{min-height:120vh;display:flex;flex-direction:column;justify-content:flex-end;padding:12vh 7vw 14vh}
+  .finale .tag{font-size:11px;letter-spacing:.3em;color:var(--brass);margin-bottom:16px}
+  .finale h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,6vw,80px);line-height:1.1;max-width:16ch}
+  .finale p{margin-top:18px;color:var(--silver);max-width:46ch;line-height:1.7}
+  .cta-row{margin-top:34px;display:flex;flex-wrap:wrap;gap:14px}
+  .btn{display:inline-block;padding:14px 26px;border:1px solid var(--hairline);border-radius:999px;
+    color:var(--paper);text-decoration:none;font-size:13px;letter-spacing:.14em;transition:.3s}
+  .btn:hover{border-color:var(--brass);transform:translateY(-2px)}
+  .btn.primary{background:var(--red);border-color:var(--red)}
+  .btn.primary:hover{background:#d41c2a;border-color:#d41c2a}
+  footer{padding:26px 7vw 34px;border-top:1px solid var(--hairline);display:flex;flex-wrap:wrap;gap:12px;
+    justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.12em}
+
+  .sound{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;
+    border:1px solid var(--hairline);border-radius:999px;padding:9px 18px;font-size:11px;
+    letter-spacing:.2em;color:var(--silver);background:rgba(20,17,16,.6);backdrop-filter:blur(6px);
+    cursor:pointer;transition:.3s;pointer-events:auto}
+  .sound:hover{border-color:var(--brass);color:var(--paper)}
+  .sound.on{color:var(--brass);border-color:var(--brass)}
+
+  @media (max-width:760px){ .hud-nav{display:none} .hud-side{display:none} .chapter{padding:10vh 8vw} }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div class="hud">
+  <div class="hud-top">
+    <div class="brand"><span class="sig">âž</span> INFINITE HUB</div>
+    <nav class="hud-nav">
+      <a href="mailto:office@infinitehub.pl">KONTAKT</a>
+    </nav>
+  </div>
+  <div class="hud-side" id="ticks"></div>
+  <div class="hud-bottom">MAJÄ„TEK W DOBRYCH RÄKACH</div>
+  <div class="hud-odo" id="odo">0.00 KM</div>
+</div>
+
+<main id="sections">
+  <section class="chapter" data-idx="0">
+    <div class="num reveal">01 â€” THE HOUSE</div>
+    <h1 class="manifest reveal">MajÄ…tek powinien dawaÄ‡ wolnoĹ›Ä‡, nie pracÄ™.</h1>
+    <p class="reveal">Dom usĹ‚ug premium dla wĹ‚aĹ›cicieli majÄ…tku. Rezydencje, spĂłĹ‚ki, fundacje i codziennoĹ›Ä‡ â€” w jednej relacji, z jednÄ… osobÄ… odpowiedzialnÄ… za rezultat. Wsiadaj. Prowadzimy.</p>
+    <div class="line reveal"></div>
+  </section>
+  <section class="chapter" data-idx="1" data-side="right">
+    <div class="num reveal">02 â€” MIENIE</div>
+    <h2 class="reveal">Rezydencje i nieruchomoĹ›ci â€” bez jÄ™zyka poĹ›rednikĂłw.</h2>
+    <p class="reveal">Portfele nieruchomoĹ›ci, domy, dokumentacja techniczna, nadzĂłr nad wykonawcami. Wiedza praktyczna i decyzje wĹ‚aĹ›cicielskie, przekazane jasno.</p>
+    <div class="line reveal"></div>
+  </section>
+  <section class="chapter" data-idx="2">
+    <div class="num reveal">03 â€” PODMIOTY</div>
+    <h2 class="reveal">SpĂłĹ‚ka dziaĹ‚a. Ty decydujesz.</h2>
+    <p class="reveal">SpĂłĹ‚ki i fundacje rodzinne: sekretariat korporacyjny, Ĺ‚ad, dokumenty, uchwaĹ‚y. DziewiÄ™Ä‡ minut na podpis, zero minut na szukanie, gdzie leĹĽy papier.</p>
+    <div class="line reveal"></div>
+  </section>
+  <section class="chapter" data-idx="3" data-side="right">
+    <div class="num reveal">04 â€” PRIVATE OFFICE</div>
+    <h2 class="reveal">Najlepsza praca opiekuna bywa niewidoczna.</h2>
+    <p class="reveal">Czas jest dobrem bez zamiennika. Kalendarz, doradcy, dyscyplina procesĂłw â€” niedostrzegalna warstwa, ktĂłra podtrzymuje TwojÄ… codziennoĹ›Ä‡.</p>
+    <div class="line reveal"></div>
+  </section>
+  <section class="chapter" data-idx="4">
+    <div class="num reveal">05 â€” PERSPEKTYWY</div>
+    <h2 class="reveal">Sukcesja zaczyna siÄ™ od rozmowy.</h2>
+    <p class="reveal">Ryzyko, ekspansja, obecnoĹ›Ä‡ w UE. ZbliĹĽamy siÄ™ do Ĺ›wiatĹ‚a â€” pytania, ktĂłre warto zadaÄ‡ wczeĹ›niej, zanim zadasz je pĂłĹşno.</p>
+    <div class="line reveal"></div>
+  </section>
+  <section class="finale" id="finale">
+    <div class="tag reveal">âž â€” THE HOUSE JOURNAL</div>
+    <h2 class="reveal">MajÄ…tek w dobrych rÄ™kach.</h2>
+    <p class="reveal">UmĂłw rozmowÄ™. Jeden opiekun, jedna odpowiedzialnoĹ›Ä‡. Polska / Unia Europejska.</p>
+    <div class="cta-row reveal">
+      <a class="btn primary" href="mailto:office@infinitehub.pl">WYĹšLIJ WIADOMOĹšÄ†</a>
+      <a class="btn" href="tel:+48221234567">+48 22 123 45 67</a>
+    </div>
+  </section>
+  <footer>
+    <span>INFINITE HUB â€” WARSZAWA Â· POLSKA / UE</span>
+    <span>OFFICE@INFINITEHUB.PL</span>
+    <span>â€žPER ASPERA AD ASTRA. UNA."</span>
+  </footer>
+</main>
+
+<div class="sound" id="sound">DĹąWIÄK: WYĹ.</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =================== RENDERER / SCENA =================== */
+const canvas = document.getElementById("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 500);
+
+/* =================== ROZDZIAĹY / PALETY =================== */
+const PAL = [
+  { sky: 0x141110, line: 0xb08d57, star: 0.0  , cosmic: 0.00 },
+  { sky: 0x1b1714, line: 0xb08d57, star: 0.05 , cosmic: 0.05 },
+  { sky: 0x26201a, line: 0xb9a06a, star: 0.15 , cosmic: 0.15 },
+  { sky: 0x201a1e, line: 0xc9b8a0, star: 0.35 , cosmic: 0.45 },
+  { sky: 0x07060c, line: 0xe8e1d5, star: 1.0  , cosmic: 1.00 },
+];
+
+/* =================== FUNKCJA WYSOKOĹšCI (jak w blender storyboarde) =================== */
+const ROAD_HALF = 4.5, BLEND = 4.5;
+const heightAt = (x, z) => {
+  const raw = Math.sin(x*0.22 + Math.cos(z*0.13)*2.0)*1.4
+            + Math.sin(z*0.31 + x*0.07)*1.1
+            + 0.35*Math.sin((x+z)*0.9);
+  const lane = Math.min(1, Math.max(0, (Math.abs(x) - ROAD_HALF) / BLEND));
+  return -0.25*(1-lane) + raw*lane;
+};
+
+/* =================== TEREN =================== */
+const SIZE = 130, SEG = 250, ROAD_START = 0, ROAD_END = 110;
+const tGeo = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG);
+tGeo.rotateX(-Math.PI/2);
+{
+  const p = tGeo.attributes.position;
+  for (let i=0;i<p.count;i++){
+    p.setY(i, heightAt(p.getX(i), p.getZ(i) + ROAD_END*0.5 + 8));
+  }
+  tGeo.computeVertexNormals();
+}
+const tUniforms = {
+  uLine:      { value: new THREE.Color(PAL[0].line) },
+  uFogColor:  { value: new THREE.Color(PAL[0].sky) },
+  uFogDensity:{ value: 0.030 },
+  uCosmic:    { value: 0.0 },
+};
+const tMat = new THREE.ShaderMaterial({
+  uniforms: tUniforms,
+  vertexShader: `
+    varying vec3 vW; varying vec3 vN;
+    void main(){
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      vW = w.xyz; vN = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: `
+    varying vec3 vW; varying vec3 vN;
+    uniform vec3 uLine; uniform vec3 uFogColor; uniform float uFogDensity; uniform float uCosmic;
+    void main(){
+      vec3 base = mix(vec3(0.078,0.066,0.062), vec3(0.020,0.018,0.028), uCosmic);
+      float dN = abs(fract(vW.y * 4.0) - 0.5);
+      float line = 1.0 - smoothstep(0.045, 0.10, dN);
+      vec3 col = mix(base, uLine, line * (0.85 - 0.35*uCosmic));
+      float shade = clamp(dot(vN, normalize(vec3(0.35,1.0,0.25))), 0.0, 1.0);
+      col *= 0.62 + 0.38*shade;
+      float dist = length(cameraPosition - vW);
+      float fog = 1.0 - exp(-uFogDensity*uFogDensity*dist*dist);
+      gl_FragColor = vec4(mix(col, uFogColor, fog), 1.0);
+    }`
+});
+const terrain = new THREE.Mesh(tGeo, tMat);
+terrain.position.z = ROAD_END*0.5 + 8 - SIZE*0; // plane centered: z + offset wewnatrz petli wyzej
+scene.add(terrain);
+// (teren byĹ‚ dysplacementowany z offsetem z; geometry plane jest w 0 â€” nie ruszamy obiektu)
+
+/* =================== DROGA =================== */
+const road = new THREE.Group();
+{
+  const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(5.2, ROAD_END + 30),
+    new THREE.MeshBasicMaterial({ color: 0x0c0a09 }));
+  asphalt.rotation.x = -Math.PI/2;
+  asphalt.position.set(0, 0.02, (ROAD_END + 30)/2 - 10);
+  road.add(asphalt);
+
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xe8e1d5 });
+  for (const sx of [-2.55, 2.55]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, ROAD_END + 26), edgeMat);
+    e.position.set(sx, 0.035, (ROAD_END + 26)/2 - 8);
+    road.add(e);
+  }
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xbdb6aa });
+  for (let k = 0; k < 24; k++) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 1.7), dashMat);
+    d.position.set(0, 0.035, k*4.6);
+    road.add(d);
+  }
+  // znaki-kilometry (brass posty co 12 m â€” jak tabliczki usĹ‚ug V12)
+  const postMat = new THREE.MeshBasicMaterial({ color: 0xb08d57 });
+  for (let k = 1; k < 10; k++) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.15, 0.1), postMat);
+    post.position.set(3.4, 0.575, k*12);
+    road.add(post);
+  }
+}
+scene.add(road);
+
+/* =================== PRZEWODNIK: SZKLANA STRZAĹKA =================== */
+const guide = new THREE.Group();
+{
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.5, 2.0, 24),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      vertexShader: `varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);} `,
+      fragmentShader: `
+        varying float vY;
+        void main(){
+          float pulse = 0.75 + 0.25*sin(vY*2.0 - time*2.4);
+          vec3 c = mix(vec3(0.757,0.071,0.122), vec3(0.910,0.882,0.835), 0.25 + 0.5*(vY+1.0)*0.25);
+          gl_FragColor = vec4(c*pulse, 0.55);
+        }`,
+      uniforms: { time: { value: 0 } },
+    })
+  );
+  cone.rotation.x = Math.PI/2;
+  cone.position.z = 1.0;
+  guide.add(cone);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeGlowTexture("rgba(193,18,31,0.85)"), color: 0xffffff,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  glow.scale.setScalar(4.2);
+  guide.add(glow);
+}
+function makeGlowTexture(colorCss){
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const rad = g.createRadialGradient(64,64,0,64,64,64);
+  rad.addColorStop(0, colorCss);
+  rad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = rad; g.fillRect(0,0,128,128);
+  const tx = new THREE.CanvasTexture(c);
+  return tx;
+}
+scene.add(guide);
+
+/* =================== GWIAZDA FINAĹU + ORBITALNE CZÄ„STKI =================== */
+const starGroup = new THREE.Group();
+const starMat = new THREE.SpriteMaterial({
+  map: makeGlowTexture("rgba(232,225,213,0.95)"),
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const starSpr = new THREE.Sprite(starMat);
+starSpr.scale.setScalar(26);
+starSpr.position.set(0, 3.5, ROAD_END + 34);
+starGroup.add(starSpr);
+
+const orbitMat = new THREE.PointsMaterial({
+  color: 0xe8e1d5, size: 0.14, transparent: true, opacity: 0,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+{
+  const n = 1400, pos = new Float32Array(n*3);
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2;
+    const r = 8 + Math.random()*54;
+    pos[i*3+0] = Math.cos(a)*r;
+    pos[i*3+1] = (Math.random()-0.3)*26;
+    pos[i*3+2] = ROAD_END*0.55 + Math.random()*ROAD_END*1.4;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  starGroup.add(new THREE.Points(g, orbitMat));
+}
+scene.add(starGroup);
+starGroup.visible = false;
+
+/* =================== HUD / DOM =================== */
+const ticksWrap = document.getElementById("ticks");
+const sections = [...document.querySelectorAll("[data-idx]")].concat([document.getElementById("finale")]);
+const labels = ["THE HOUSE","MIENIE","PODMIOTY","PRIVATE OFFICE","PERSPEKTYWY","âž"];
+labels.forEach((_, i) => {
+  const d = document.createElement("div");
+  d.className = "tick"; d.dataset.i = i; ticksWrap.appendChild(d);
+});
+const ticks = [...document.querySelectorAll(".tick")];
+const odo = document.getElementById("odo");
+
+gsap.registerPlugin(ScrollTrigger);
+const reveals = [...document.querySelectorAll(".reveal")];
+const revST = [];
+reveals.forEach((el) => {
+  revST.push(ScrollTrigger.create({
+    trigger: el, start: "top 88%",
+    onEnter: () => el.classList.add("in"),
+    onLeaveBack: () => el.classList.remove("in"),
+  }));
+});
+
+/* =================== SCROLL: LENIS =================== */
+const lenis = new Lenis({ smoothWheel: true, lerp: 0.1 });
+let progress = 0; // 0..1 po rozdziaĹ‚ach 0..5
+lenis.on("scroll", ScrollTrigger.update);
+gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.lagSmoothing(0);
+
+const chapterST = ScrollTrigger.create({
+  trigger: "#sections", start: "top top", end: "bottom bottom",
+  onUpdate: (self) => { progress = self.progress; },
+});
+// finale to osobne domkniÄ™cie â€” progress przekracza 1 Ĺ‚agodnie
+const finaleST = ScrollTrigger.create({
+  trigger: "#finale", start: "top bottom", end: "bottom bottom",
+  onUpdate: (self) => { /* celowo: finale dolicza siÄ™ w progress przez dokument */ },
+});
+
+/* =================== DĹąWIÄK (WebAudio, WebPad â€” minimalny) =================== */
+let audioCtx = null, padOsc = null, padGain = null, soundOn = false;
+const soundBtn = document.getElementById("sound");
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn;
+  soundBtn.classList.toggle("on", soundOn);
+  soundBtn.textContent = soundOn ? "DĹąWIÄK: WĹ." : "DĹąWIÄK: WYĹ.";
+  if (soundOn){
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!padOsc){
+      padOsc = audioCtx.createOscillator(); padOsc.type = "sine"; padOsc.frequency.value = 62;
+      padGain = audioCtx.createGain(); padGain.gain.value = 0.0;
+      const filter = audioCtx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 220;
+      padOsc.connect(filter).connect(padGain).connect(audioCtx.destination);
+      padOsc.start();
+    }
+    padGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 1.2);
+  } else if (padGain){
+    padGain.gain.linearRampToValueAtTime(0.0, audioCtx.currentTime + 0.6);
+  }
+});
+
+/* =================== KURSOR =================== */
+const mouse = { x: 0, y: 0 };
+addEventListener("pointermove", (e) => {
+  mouse.x = (e.clientX / innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / innerHeight - 0.5) * 2;
+});
+
+/* =================== PÄTLA =================== */
+const clock = new THREE.Clock();
+const camFrom = new THREE.Vector3(4.2, 2.0, -16.5);
+const camTo   = new THREE.Vector3(0.0, 2.2, ROAD_END + 16);
+/* kamera-"ĹĽyje": prÄ™dkoĹ›Ä‡ scrolla -> FOV-pulse + mikro-roll (klimat mitkowa) */
+const kin = { prev: 0, speed: 0.0 };
+
+function paletteAt(t){
+  const p = Math.min(t, 4.999);
+  const i = Math.floor(p), f = p - i;
+  const a = PAL[i], b = PAL[Math.min(i+1, PAL.length-1)];
+  return {
+    sky:    new THREE.Color(a.sky).lerp(new THREE.Color(b.sky), f),
+    line:   new THREE.Color(a.line).lerp(new THREE.Color(b.line), f),
+    star:   a.star + (b.star - a.star)*f,
+    cosmic: a.cosmic + (b.cosmic - a.cosmic)*f,
+  };
+}
+
+function tick(){
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // --- kamera-ĹĽyje: gĹ‚adzona prÄ™dkoĹ›Ä‡ scrolla ---
+  const rawSpeed = Math.min(Math.abs(progress - kin.prev), 0.05);
+  kin.prev = progress;
+  kin.speed += (rawSpeed - kin.speed) * Math.min(1, dt * 6.0);
+
+  // przewodnik jedzie drogÄ…: z = -6 + progress*(ROAD_END+10)
+  const zRoad = -6 + progress * (ROAD_END + 12);
+  guide.position.set(Math.sin(t*0.8)*0.7, 1.05, zRoad);
+  guide.children[1].material.rotation = t*0.6;
+  guide.children[0].material.uniforms.time.value = t;
+
+  // gwiazda / kosmos w 5. rozdziale (progress > 4.2)
+  const starOn = Math.max(0, Math.min(1, (progress - 4.2)/0.8));
+  starGroup.visible = starOn > 0.01;
+  starMat.opacity = starOn;
+  orbitMat.opacity = starOn * 0.8;
+  starSpr.scale.setScalar(26 + Math.sin(t*0.7)*1.5);
+
+  // kamera
+  const k = Math.min(progress / 5, 1);
+  const px = THREE.MathUtils.lerp(camFrom.x, camTo.x, k);
+  const pz = THREE.MathUtils.lerp(camFrom.z, camTo.z, k);
+  const py = THREE.MathUtils.lerp(camFrom.y, camTo.y, k) + Math.sin(t*0.5)*0.08;
+  camera.position.set(
+    px + mouse.x*1.4 + Math.sin(t*0.33)*0.06,   // mikro-sway boczny
+    py - mouse.y*0.6,
+    pz
+  );
+  camera.lookAt(0, 1.1, Math.min(zRoad + 14, ROAD_END + 24));
+  // FOV-pulse przy przyspieszeniu (55 -> do 62) z powrotem do bazowej
+  const fovTarget = 55 + kin.speed * 420 + Math.sin(t*0.22)*0.25; // oddychanie obiektywu
+  camera.fov += (Math.min(fovTarget, 62) - camera.fov) * Math.min(1, dt*4.0);
+  camera.updateProjectionMatrix();
+  // mikro-roll (chĂłd kamery, jak prowadzenie rÄ™kami)
+  camera.rotateZ(Math.sin(t*0.55)*0.004 + kin.speed*0.9);
+
+  // paleta
+  const pal = paletteAt(k*5);
+  scene.fog.color.copy(pal.sky);
+  renderer.setClearColor(pal.sky, 1);
+  tUniforms.uLine.value.copy(pal.line);
+  tUniforms.uFogColor.value.copy(pal.sky);
+  tUniforms.uCosmic.value = pal.cosmic;
+  tUniforms.uFogDensity.value = 0.030 + pal.cosmic*0.012;
+
+  // HUD
+  const idx = Math.min(5, Math.floor(k*5 + 0.4));
+  ticks.forEach((tk, i) => tk.classList.toggle("on", i === idx));
+  odo.textContent = (k*4.8).toFixed(2) + " KM";
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+window.__ihReady = true;
+</script>
+</body>
+</html>
+
+
